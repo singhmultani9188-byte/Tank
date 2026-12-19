@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tank Data Form</title>
+</head>
+<body>
+
+    <h2>Save Tank Data</h2>
+
+    <form id="tankForm">
+
+        <label>Water Level:</label>
+        <input type="number" id="waterlevel" required>
+        <br><br>
+
+        <label>Capacity:</label>
+        <input type="number" id="capacity" required>
+        <br><br>
+
+        <label>Done By:</label>
+        <input type="text" id="doneby" required>
+        <br><br>
+
+        <button type="submit">Save Data</button>
+
+    </form>
+
+    <p id="result"></p>
+
+    <script>
+        const form = document.getElementById("tankForm");
+
+        form.addEventListener("submit", async (e) => {
+
+            e.preventDefault();
+
+            const tankData = {
+                waterlevel: Number(document.getElementById("waterlevel").value),
+                capacity: Number(document.getElementById("capacity").value),
+                doneby: document.getElementById("doneby").value
+            };
+
+            try {
+                const response = await fetch("http://localhost:5000/tank", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(tankData)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Failed to save data");
+                }
+
+                document.getElementById("result").innerText =
+                    data.Message;
+
+                form.reset();
+
+                console.log(data);
+
+            } catch (error) {
+                document.getElementById("result").innerText =
+                    error.message;
+            }
+
+        });
+    </script>
+
+</body>
+</html>
